@@ -1,9 +1,16 @@
 package org.example;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.io.File;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 
 public class UserService {
     private static final String BASE_URL = "https://jsonplaceholder.typicode.com/users";
@@ -96,6 +103,47 @@ public class UserService {
         System.out.println(response.statusCode());
     }
 
+
+    //2 завдання
+    public void writeLastPostComment(int userId) throws Exception{
+       HttpClient client = HttpClient.newHttpClient();
+       HttpRequest request = HttpRequest.newBuilder()
+               .uri(URI.create(BASE_URL + "/" + userId + "/posts"))
+               .GET()
+               .build();
+       HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+       String jsonPosts = response.body();
+        ObjectMapper mapper = new ObjectMapper();
+        List<Post> posts = mapper.readValue(
+                jsonPosts,
+                new TypeReference<List<Post>>() {}
+        );
+        Post lastpost = posts.stream()
+                .max(Comparator.comparingInt(Post::getId))
+                .orElse(null);
+
+        int postId = lastpost.getId();
+
+        HttpRequest commentRequest = HttpRequest.newBuilder()
+                .uri(URI.create("https://jsonplaceholder.typicode.com/posts/" + postId + "/comments"))
+                .GET()
+                .build();
+        HttpResponse<String> commentResponse =
+                client.send(commentRequest, HttpResponse.BodyHandlers.ofString());
+
+        String fileName = "user-" + userId + "-post-" + postId + "-comments.json";
+
+        List<Comment> comments = mapper.readValue(
+                commentResponse.body(),
+                new TypeReference<List<Comment>>() {}
+        );
+
+        mapper.writerWithDefaultPrettyPrinter()
+                .writeValue(new File(fileName), comments);
+
+        System.out.println("Файл створено: " + fileName);
+        
+    }
 
 
 }
