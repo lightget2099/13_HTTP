@@ -11,6 +11,7 @@ import java.net.http.HttpResponse;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public class UserService {
     private static final String BASE_URL = "https://jsonplaceholder.typicode.com/users";
@@ -142,7 +143,29 @@ public class UserService {
                 .writeValue(new File(fileName), comments);
 
         System.out.println("Файл створено: " + fileName);
-        
+
+    }
+
+    public void getOpenTodos(int userId) throws Exception{
+       HttpClient client = HttpClient.newHttpClient();
+       HttpRequest request = HttpRequest.newBuilder()
+               .uri(URI.create(BASE_URL + "/" + userId + "/todos"))
+               .GET()
+               .build();
+       HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+       String jsonTodos = response.body();
+       ObjectMapper mapper = new ObjectMapper();
+       List<Todo> todos = mapper.readValue(
+               jsonTodos,
+               new TypeReference<List<Todo>>() {
+               }
+               );
+        todos.stream()
+                .filter(todo -> todo.getCompleted() == false)
+                .forEach(todo -> System.out.println(todo.toString()));
+
+
+
     }
 
 

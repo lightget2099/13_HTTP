@@ -28,6 +28,9 @@ public class Main {
         System.out.println("2 ЗАВДАННЯ: \n");
         service.writeLastPostComment(1);
 
+        System.out.println("3 ЗАВДАННЯ ʼ\n");
+        service.getOpenTodos(1);
+
 
 
 
